@@ -30,6 +30,12 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}a{color:inherit}
 .marca svg{width:26px;height:40px;fill:none;stroke:var(--t);stroke-width:2}
 .fim{margin-top:auto}
 .dias{font-size:18px;font-weight:600;line-height:1.3;margin-bottom:20px}
+.conta{display:grid;grid-template-columns:repeat(4,1fr);max-width:400px;margin:0 0 22px}.conta[hidden]{display:none}
+.conta+.dias{display:none}.conta[hidden]+.dias{display:block}
+.conta div+div{border-left:1.5px solid #f3ead366;padding-left:14px}
+.conta b{display:block;font-size:42px;line-height:1;font-weight:900;font-stretch:70%;font-variant-numeric:tabular-nums}
+.conta span{font-size:14px;font-weight:600;line-height:1.3}
+.para{font-size:18px;font-weight:600;line-height:1.3;margin-bottom:12px}.para:has(+.conta[hidden]){display:none}
 h1{font-weight:900;font-stretch:62%;font-size:min(39.5vw,25svh,240px);line-height:.8;margin:0 0 14px -.03em;white-space:nowrap;text-transform:uppercase}
 .b{display:flex;align-items:center;justify-content:center;min-height:60px;padding:10px 24px;background:var(--t);color:var(--n);font-weight:800;font-stretch:88%;font-size:20px;text-decoration:none}
 .b:hover{background:#fff}
@@ -40,6 +46,7 @@ h1{font-weight:900;font-stretch:62%;font-size:min(39.5vw,25svh,240px);line-heigh
 .lista span{font-size:15px;font-weight:400;text-align:right;flex:none}
 .lista a[href]:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px}
 .fale{font-size:17px}.fale a{font-weight:600;overflow-wrap:anywhere}
+@media(max-width:759px){.abre{background:var(--n)}.foto,.raias{transform:translateY(-6.5%)}.raias{-webkit-mask-image:linear-gradient(#000 62%,#0000 74%);mask-image:linear-gradient(#000 62%,#0000 74%)}}
 @media(min-width:760px){.abre{padding:32px 48px 44px}.b{width:340px}}
 </style>
 </head>
@@ -50,7 +57,7 @@ h1{font-weight:900;font-stretch:62%;font-size:min(39.5vw,25svh,240px);line-heigh
 <svg class="raias" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-40 600C70 590 150 535 214 425S335 235 440 190"/><path d="M-40 624C70 614 150 557 214 445S335 250 440 201"/><path d="M-40 648C70 638 150 579 214 465S335 265 440 212"/><path d="M-40 672C70 662 150 601 214 485S335 280 440 223"/></svg>
 <div class="sombra"></div>
 <a class="marca" href="#abre"><svg viewBox="0 0 26 40" aria-hidden="true"><rect x="1" y="1" width="24" height="38" rx="12"/><rect x="5" y="5" width="16" height="30" rx="8"/><rect x="9" y="9" width="8" height="22" rx="4"/></svg><span>Luan<br>Wazowski</span></a>
-<div class="fim"><h1>50 km</h1><p class="dias" id="dias">Minha próxima ultra, em 6 de março</p><a class="b" data-link="parceria">Quero ser parceiro</a></div>
+<div class="fim"><h1>50 km</h1><p class="para">Faltam para a minha ultra</p><div class="conta" id="conta" role="timer" hidden><div><b></b><span></span></div><div><b></b><span></span></div><div><b></b><span></span></div><div><b></b><span></span></div></div><p class="dias" id="dias">Minha próxima ultra, em 6 de março</p><a class="b" data-link="parceria">Quero ser parceiro</a></div>
 </header>
 <main class="w">
 <p class="quem">Jogo flag football e corro ultramaratona. São 4 ultras concluídas, dois títulos no flag e duas convocações para a seleção do Pará.</p>
@@ -65,8 +72,14 @@ h1{font-weight:900;font-stretch:62%;font-size:min(39.5vw,25svh,240px);line-heigh
 <script>{
 const LINKS={parceria:'https://ig.me/m/lws_58',midiakit:'midia-kit-luan-wazowski.pdf',fepafa:'https://www.instagram.com/p/DV1YOs9lLbO/',revista:'https://www.instagram.com/p/DOpFHHHD4gD/',instagram:'https://www.instagram.com/lws_58/'};
 for(const a of document.querySelectorAll('[data-link]'))a.href=LINKS[a.dataset.link];
-const h=new Date(),d=Math.round((Date.UTC(2027,2,6)-Date.UTC(h.getFullYear(),h.getMonth(),h.getDate()))/864e5),t=document.getElementById('dias');
-if(d>1)t.textContent=`Faltam ${d} dias para a minha ultra`;else if(d===1)t.textContent='É amanhã a minha próxima ultra';else if(d===0)t.textContent='É hoje a minha ultra';else t.textContent='Ultra do Peixe-Boi, 6 de março de 2027';
+const LARGADA=Date.UTC(2027,2,6,8),c=document.getElementById('conta'),t=document.getElementById('dias'),q=[...c.children],nomes=['dia','hora','minuto','segundo'];
+function conta(){
+const f=Math.ceil((LARGADA-Date.now())/1e3);
+if(f<=0){c.hidden=true;t.textContent=f>-68400?'É hoje a minha ultra':'Ultra do Peixe-Boi, 6 de março de 2027';return}
+[f/86400|0,(f/3600|0)%24,(f/60|0)%60,f%60].forEach((v,i)=>{q[i].children[0].textContent=i?String(v).padStart(2,'0'):v;q[i].children[1].textContent=nomes[i]+(v===1?'':'s')});
+c.hidden=false;setTimeout(conta,1000-Date.now()%1000)
+}
+conta();
 }</script>
 </body>
 </html>
